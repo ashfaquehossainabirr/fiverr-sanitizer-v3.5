@@ -65,10 +65,18 @@ export default function App() {
     setTranslatedText("");
   };
 
+  const [copySuccess, setCopySuccess] = useState(false);
+
   const copyText = async () => {
     if (!hasRealText) return;
+
     await navigator.clipboard.writeText(sanitized);
-    alert("Sanitized text copied!");
+
+    setCopySuccess(true);
+
+    setTimeout(() => {
+      setCopySuccess(false);
+    }, 2000);
   };
 
   const translateToBengali = async () => {
@@ -231,6 +239,12 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {copySuccess && (
+        <div className="copy-toast">
+          ✔ Text copied to clipboard
+        </div>
+      )}
     </div>
   );
 }
