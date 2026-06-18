@@ -23,11 +23,11 @@ export function getGrammarSuggestions(text) {
       message: 'Avoid using "very". Try a stronger word.',
       fix: (t) =>
         t.replace(/\bvery\s+good\b/gi, "excellent")
-        .replace(/\bvery\s+bad\b/gi, "terrible")
-        .replace(/\bvery\s+nice\b/gi, "pleasant")
-        .replace(/\bvery\s+important\b/gi, "crucial")
-        .replace(/\bvery\s+big\b/gi, "huge")
-        .replace(/\bvery\s+small\b/gi, "tiny"),
+          .replace(/\bvery\s+bad\b/gi, "terrible")
+          .replace(/\bvery\s+nice\b/gi, "pleasant")
+          .replace(/\bvery\s+important\b/gi, "crucial")
+          .replace(/\bvery\s+big\b/gi, "huge")
+          .replace(/\bvery\s+small\b/gi, "tiny"),
       type: "grammar"
     },
 
@@ -47,7 +47,7 @@ export function getGrammarSuggestions(text) {
       type: "grammar"
     },
 
-    // Capitalization
+    // Capitalization (first character only)
     {
       test: /^[a-z]/,
       message: "Sentence should start with a capital letter.",
@@ -55,11 +55,19 @@ export function getGrammarSuggestions(text) {
       type: "grammar"
     },
 
-    // Sentence ending punctuation
+    // SAFE sentence punctuation (line-by-line)
     {
-      test: /[a-zA-Z]$/,
+      test: /[a-zA-Z]\s*$/,
       message: "Sentence should end with punctuation.",
-      fix: (t) => t + ".",
+      fix: (t) =>
+        t
+          .split("\n")
+          .map((line) =>
+            line.trim() === "" || /[.!?]$/.test(line.trim())
+              ? line
+              : line + "."
+          )
+          .join("\n"),
       type: "grammar"
     },
 
@@ -101,18 +109,21 @@ export function getGrammarSuggestions(text) {
       type: "grammar"
     },
 
-    // Extra spaces
+    // SAFE extra spaces (preserves newlines)
     {
-      test: /\s{2,}/,
+      test: / {2,}/,
       message: "Extra spaces detected.",
-      fix: (t) => t.replace(/\s{2,}/g, " "),
+      fix: (t) =>
+        t
+          .split("\n")
+          .map((line) => line.replace(/ {2,}/g, " "))
+          .join("\n"),
       type: "grammar"
     }
   ];
 
   /* -------------------- SPELLING RULES -------------------- */
   const spellingRules = [
-    // Very common
     { wrong: "alot", correct: "a lot" },
     { wrong: "definately", correct: "definitely" },
     { wrong: "recieve", correct: "receive" },
@@ -124,7 +135,6 @@ export function getGrammarSuggestions(text) {
     { wrong: "becuase", correct: "because" },
     { wrong: "wierd", correct: "weird" },
 
-    // Business / professional writing
     { wrong: "adress", correct: "address" },
     { wrong: "calender", correct: "calendar" },
     { wrong: "enviroment", correct: "environment" },
@@ -134,15 +144,10 @@ export function getGrammarSuggestions(text) {
     { wrong: "oppertunity", correct: "opportunity" },
     { wrong: "acheive", correct: "achieve" },
 
-    // Communication / Fiverr-style mistakes
     { wrong: "thnaks", correct: "thanks" },
     { wrong: "plese", correct: "please" },
     { wrong: "helo", correct: "hello" },
-    { wrong: "regards,", correct: "Regards," },
-    { wrong: "i am", correct: "I am" },
-    { wrong: "i will", correct: "I will" },
 
-    // Confusing word forms
     { wrong: "untill", correct: "until" },
     { wrong: "occurence", correct: "occurrence" },
     { wrong: "succesful", correct: "successful" },
@@ -150,13 +155,11 @@ export function getGrammarSuggestions(text) {
     { wrong: "completly", correct: "completely" },
     { wrong: "neccessary", correct: "necessary" },
 
-    // Time & frequency
     { wrong: "tomorow", correct: "tomorrow" },
     { wrong: "yesturday", correct: "yesterday" },
     { wrong: "freind", correct: "friend" },
     { wrong: "finaly", correct: "finally" },
 
-    // Plurals & agreement
     { wrong: "informations", correct: "information" },
     { wrong: "equipments", correct: "equipment" },
     { wrong: "advices", correct: "advice" }
@@ -178,7 +181,6 @@ export function getGrammarSuggestions(text) {
   /* -------------------- APPLY SPELLING -------------------- */
   spellingRules.forEach(({ wrong, correct }) => {
     const regex = new RegExp(`\\b${wrong}\\b`, "gi");
-
     if (regex.test(text)) {
       suggestions.push({
         type: "spelling",
