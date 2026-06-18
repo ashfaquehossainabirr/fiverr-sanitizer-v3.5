@@ -352,9 +352,18 @@ button.apply-btn:hover {
   }
 }
 
-/* MOBILE */
+/* MOBILE RESPONSIVE */
 @media (max-width: 768px) {
   .editor-row {
     flex-direction: column;
+  }
+
+  .app-wrapper {
+    padding: 32px 20px;
+  }
+
+  h1.headline-text {
+    margin-bottom: 40px;
+    font-size: 28px;
   }
 }
